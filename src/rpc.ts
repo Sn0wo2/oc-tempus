@@ -1,6 +1,15 @@
 import { Rpc } from "@opencode/plugin/rpc"
 import { z } from "zod"
+
 import { Trigger } from "./trigger.ts"
+
+export const ModelSelection = z.object({
+  providerID: z.string().min(1),
+  id: z.string().min(1),
+  variant: z.string().min(1).nullable().default(null),
+})
+
+export type ModelSelection = z.output<typeof ModelSelection>
 
 export const Job = z.object({
   id: z.uuid(),
@@ -13,6 +22,7 @@ export const Job = z.object({
   text: z.string(),
   status: z.enum(["scheduled", "waiting", "delivering", "failed"]),
   error: z.string().nullable(),
+  model: ModelSelection.nullable().default(null),
 })
 
 export type Job = z.output<typeof Job>
@@ -32,11 +42,17 @@ export function parseJob(value: unknown): Job {
 export const Tempus = Rpc.define({
   id: "oc-tempus",
   methods: {
+    resolve: {
+      input: z.object({ input: z.string() }),
+      output: z.object({ trigger: Trigger.nullable(), text: z.string(), model: ModelSelection.nullable() }),
+      errors: { rejected: z.undefined() },
+    },
     freeze: {
       input: z.object({
         sessionID: z.string().startsWith("ses"),
         trigger: Trigger,
         text: z.string().optional(),
+        model: ModelSelection.optional(),
       }),
       output: Job,
       errors: { rejected: z.undefined() },
@@ -45,6 +61,7 @@ export const Tempus = Rpc.define({
       input: z.object({
         trigger: Trigger,
         text: z.string().trim().min(1),
+        model: ModelSelection.optional(),
       }),
       output: Job,
       errors: { rejected: z.undefined() },
@@ -53,7 +70,7 @@ export const Tempus = Rpc.define({
     run: {
       input: z.object({
         id: z.uuid(),
-        model: z.object({ providerID: z.string().min(1), id: z.string().min(1), variant: z.string().optional() }),
+        model: ModelSelection.optional(),
         force: z.boolean().optional(),
       }),
       output: z.object({ started: z.boolean(), sessionID: z.string().optional() }),
@@ -62,6 +79,8 @@ export const Tempus = Rpc.define({
     cancel: { input: z.object({ id: z.uuid() }), output: z.boolean() },
   },
   events: {
-    due: { schema: z.object({ id: z.uuid() }) },
+    changed: { schema: z.object({}) },
+    started: { schema: Job },
+    failed: { schema: Job },
   },
 })
