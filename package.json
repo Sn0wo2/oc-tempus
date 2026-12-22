@@ -1,7 +1,7 @@
 {
   "name": "oc-tempus",
   "version": "0.0.0",
-  "description": "Freeze OpenCode2 sessions and schedule resuming or new sessions with the current TUI model",
+  "description": "Freeze OpenCode2 sessions and schedule resuming or new sessions from any client with a pinned or default model",
   "keywords": [
     "opencode",
     "opencode2",
@@ -42,8 +42,8 @@
     }
   },
   "scripts": {
-    "lint": "biome check --error-on-warnings .",
-    "lint:fix": "biome check --write --error-on-warnings .",
+    "lint": "oxlint --type-aware --deny-warnings && oxfmt --check",
+    "lint:fix": "oxlint --type-aware --fix --deny-warnings && oxfmt --write",
     "check": "tsc --noEmit",
     "test": "node --test",
     "security": "bun audit --registry=https://registry.npmjs.org",
@@ -52,23 +52,29 @@
     "release:dry": "goreleaser release --clean --snapshot"
   },
   "dependencies": {
-    "@opencode/plugin": "2.2.5",
-    "@opencode/schema": "2.2.5",
-    "solid-js": "^1.9.18",
-    "temporal-polyfill": "^1.0.8",
+    "@opencode/plugin": "2.4.5",
+    "@opencode/schema": "2.4.5",
+    "solid-js": "^1.9.20",
+    "temporal-polyfill": "^1.0.9",
     "zod": "^4.6.7"
   },
   "overrides": {
-    "glob": "14.0.3",
-    "minimatch": "11.0.4"
+    "cross-spawn": "7.1.2",
+    "glob": "14.0.7",
+    "minimatch": "11.0.10",
+    "tar": "8.1.3",
+    "ws": "8.23.1",
+    "parse5": "8.1.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.5",
-    "@opencode/client": "2.2.5",
-    "@opencode/theme": "2.2.5",
-    "@opentui/core": "0.9.3",
-    "@opentui/solid": "0.9.3",
-    "@types/bun": "^1.4.4",
-    "typescript": "^7.0.2"
+    "@opencode/client": "2.4.5",
+    "@opencode/theme": "2.4.5",
+    "@opentui/core": "0.9.13",
+    "@opentui/solid": "0.9.13",
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000"
   }
 }
