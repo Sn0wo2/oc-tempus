@@ -339,7 +339,6 @@ export default Plugin.define({
             group: "Tempus",
             bind: false,
             palette: true,
-            slash: { name: "tempus", arguments: true },
             run: (input) =>
               runCommand(() => {
                 const [verb, rest] = splitFirstToken(input)
